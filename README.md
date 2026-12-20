@@ -1,6 +1,6 @@
 # susun-tao-audit — Skill: Susun Tentative Audit Objective dari web crawling
 
-Skill untuk agen AI (Cherry Studio / Claude-compatible) yang mengubah hasil crawling berita
+Skill untuk agentic AI secara umum yang mengubah hasil crawling berita
 massa dan media sosial menjadi **kandidat Tentative Audit Objective (TAO/TEO)** yang siap
 diuji tim pemeriksa.
 

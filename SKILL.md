@@ -10,7 +10,7 @@ description: >-
   kandidat area audit dari informasi publik — termasuk bila pengguna hanya meminta "cari
   isu untuk diaudit" dari berita atau media sosial.
 metadata:
-  versi: "1.6.0"
+  versi: "1.7.0"
   bahasa: "id"
 ---
 
@@ -38,10 +38,13 @@ command -v uv && uv --version
 ```
 
 - **Ada `uv`** → jalankan crawler (Bagian 1). Ini jalur utama yang terintegrasi.
-- **Tidak ada `uv`** → jangan mengarang hasil crawl. Pakai `mcp__cherry_tools__web_search`
-  dan `web_fetch`, catat URL dan tanggal akses, dan sampaikan bahwa crawling penuh butuh `uv`.
-- **Situs render JavaScript** → tambahkan `--js` dengan `uv run --with crawl4ai ...`.
-- **Pencarian kriteria** memakai `mcp__cherry_tools__web_search` + `web_fetch` (atau akses portal JDIH bila tersedia); tidak butuh alat tambahan.
+- **Tidak ada `uv`** → jangan mengarang hasil crawl. Pakai alat pencarian web dan pengambil
+  halaman yang tersedia di lingkungan agent (web search / fetch / browser), catat URL dan
+  tanggal akses, dan sampaikan bahwa crawling penuh butuh `uv`.
+- **Situs render JavaScript** → tambahkan `--js` dengan `uv run --with crawl4ai ...` (atau
+  pakai browser automation yang tersedia di lingkungan agent).
+- **Pencarian kriteria** memakai alat pencarian web + pengambil halaman yang tersedia di
+  lingkungan agent, atau akses langsung portal JDIH; tidak butuh alat tambahan.
 
 Selalu arahkan `--output` ke workspace sesi (mis. `./crawl_out`), **bukan** ke folder skill.
 
