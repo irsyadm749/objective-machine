@@ -23,9 +23,13 @@ susun-tao-audit/
 │   ├── verifikasi.md             # tangga bukti, rubrik 1-5, aturan merge, materialitas
 │   ├── kriteria.md               # cara mencari & memverifikasi peraturan (JDIH)
 │   └── langkah-generik.md        # kaidah langkah kerja & dokumen generik
+├── evals/
+│   └── evals.json                # 3 kasus uji perilaku skill
 └── scripts/
-    ├── crawl.py                  # crawler (Trafilatura, opsi Crawl4AI, wayback, dedupe)
-    ├── validate_tao.py           # validator JSON TAO
+    ├── crawl.py                  # crawler (Trafilatura, opsi Crawl4AI, wayback via CDX, dedupe)
+    ├── sample_report.py          # sampling block + sumber_log.md dari manifest crawl
+    ├── validate_tao.py           # validator JSON TAO (enam unsur, skor, provenance, kriteria)
+    ├── lint_overlap.py           # deteksi TAO tumpang tindih (wajib keputusan_merge)
     └── render_tao.py             # render JSON -> tao_kandidat.md + matriks_verifikasi.md
 ```
 
@@ -41,10 +45,14 @@ susun-tao-audit/
 uv run scripts/crawl.py "https://contoh-berita.example/isu" \
   --depth 1 --max-pages 30 --wayback --emit-sources-md --output crawl_out
 
-# 2. tulis tao.json (lihat assets/tao_template.json), lalu validasi
-uv run scripts/validate_tao.py tao.json
+# 2. turunkan blok sampling dari manifest crawl
+uv run scripts/sample_report.py crawl_out --update tao.json --sumber-log sumber_log.md
 
-# 3. render Markdown dari JSON tervalidasi
+# 3. tulis tao.json (lihat assets/tao_template.json), lalu validasi + lint
+uv run scripts/validate_tao.py tao.json
+uv run scripts/lint_overlap.py tao.json
+
+# 4. render Markdown dari JSON tervalidasi
 uv run scripts/render_tao.py tao.json --out-dir .
 ```
 

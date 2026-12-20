@@ -30,12 +30,17 @@ kehilangan salah satunya. **Langkah kerja dan dokumen bersifat generik** (lihat
       "status": "kandidat | pantau | gugur",
       "prioritas": "tinggi | sedang | pantau",
       "materialitas": { "nilai": "tinggi | sedang | rendah", "alasan": "..." },
-      "pemicu": ["sumber + tanggal"],
+      "pemicu": [
+        { "sumber": "media A", "tanggal": "2026-02-15",
+          "url": "https://...", "cara": "crawl | wayback | search", "dikonfirmasi": "ya | tidak" }
+      ],
+      "catatan_istilah": "opsional: bila istilah rujukan pengguna berbeda dari istilah hukum",
       "pertanyaan": "...",
       "kriteria": [
         {
           "nama": "...", "jenis": "PP", "nomor": "16", "tahun": "2021",
           "pasal": "...", "ukuran": "...", "status": "berlaku | diubah | belum ditemukan",
+          "status_diverifikasi": "ya | tidak",
           "sumber": "https://...", "relevansi": "..."
         }
       ],
@@ -61,6 +66,11 @@ nomor, tahun, pasal, **ukuran/tolok ukur** (mis. "PBG diterbitkan sebelum konstr
 "selisih ≤ 1%"), status, URL, relevansi. Bila belum ditemukan, tulis
 `status: "belum ditemukan"` dan jadikan penetapan kriteria langkah pertama survey
 pendahuluan.
+
+**Pemicu.** Setiap pemicu berupa objek dengan `sumber`, `tanggal`, `url`, `cara`
+(`crawl`/`wayback`/`search`), dan `dikonfirmasi` (`ya`/`tidak`). Sumber yang hanya berupa
+cuplikan pencarian dan tidak pernah dibuka penuh ditulis `dikonfirmasi: tidak` dan **tidak
+dihitung** sebagai konfirmasi independen; TAO wajib punya minimal satu pemicu terkonfirmasi.
 
 **Kondisi.** Dugaan dari sinyal sampling: "terdapat indikasi…", "dilaporkan…". Jangan
 menulis "terjadi penyimpangan".

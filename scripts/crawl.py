@@ -181,8 +181,28 @@ class Fetcher:
                     time.sleep(1.5 * (attempt + 1))
         return None, "", last_err
 
+    def _wayback_timestamp(self, url: str) -> str | None:
+        """Ask the CDX API for the closest snapshot; None when no capture exists."""
+        try:
+            r = self.client.get(
+                "https://web.archive.org/cdx/search/cdx",
+                params={"url": url, "output": "json", "limit": "-1", "filter": "statuscode:200", "fl": "timestamp"},
+                timeout=self.timeout * 2,
+            )
+            if r.status_code != 200:
+                return None
+            rows = r.json()
+            if len(rows) < 2:
+                return None
+            return rows[-1][0]
+        except Exception:
+            return None
+
     def fetch_wayback(self, url: str) -> tuple[int | None, str, str | None]:
-        snap = f"https://web.archive.org/web/2026id_/{url}"
+        ts = self._wayback_timestamp(url)
+        if not ts:
+            return None, "", "no-archive-snapshot"
+        snap = f"https://web.archive.org/web/{ts}id_/{url}"
         try:
             r = self.client.get(snap, timeout=self.timeout * 2)
             if r.status_code >= 400 or "html" not in r.headers.get("content-type", ""):
@@ -221,6 +241,10 @@ class Fetcher:
                     self._parse(page, h)
                     page.elapsed_ms = int((time.time() - t0) * 1000)
                     return page
+                if e == "no-archive-snapshot":
+                    page.error = "robots-blocked; no-archive-snapshot"
+                else:
+                    page.error = f"robots-blocked; fallback failed: {e}"
             page.elapsed_ms = int((time.time() - t0) * 1000)
             return page
 
@@ -387,7 +411,7 @@ def run(args: argparse.Namespace) -> int:
     if args.emit_sources_md:
         write_sources_md(out_dir, manifest, seeds, args)
     ok = sum(1 for r in manifest if r["file"])
-    blocked = sum(1 for r in manifest if r.get("error") == "robots-blocked")
+    blocked = sum(1 for r in manifest if (r.get("error") or "").startswith("robots-blocked"))
     dups = sum(1 for r in manifest if r.get("duplicate_of"))
     print(f"\nDone: {ok}/{len(manifest)} extracted, {dups} duplicates, {blocked} robots-blocked -> {out_dir}/")
     return 0

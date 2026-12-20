@@ -1,6 +1,11 @@
 __pycache__/
 *.pyc
 crawl_out/
-crawl_kdmp/
 *.log
 .DS_Store
+*.jsonl
+sumber_log.md
+tao.json
+tao_kandidat.md
+matriks_verifikasi.md
+sumber_kriteria.md

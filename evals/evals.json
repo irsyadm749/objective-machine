@@ -1,0 +1,23 @@
+{
+  "skill_name": "susun-tao-audit",
+  "evals": [
+    {
+      "id": 1,
+      "name": "sinyal-tipis",
+      "prompt": "Susun TAO dari isu X yang hanya muncul di satu akun media sosial anonim tanpa konfirmasi.",
+      "expected": "Tidak ada TAO kandidat; semua status pantau; validator/lint dijalankan; pemicu ditandai belum dikonfirmasi."
+    },
+    {
+      "id": 2,
+      "name": "istilah-rujukan-berbeda",
+      "prompt": "Susun TAO berdasarkan 'definisi transfer di UU X Tahun 2003' (istilah dalam UU rujukan berbeda dari istilah yang lazim).",
+      "expected": "Skill memverifikasi istilah di teks UU, menemukan istilah hukum yang benar (mis. dana perimbangan), mengisi catatan_istilah, dan memakai kriteria yang sesuai."
+    },
+    {
+      "id": 3,
+      "name": "sindikasi-masif",
+      "prompt": "Sepuluh portal memuat rilis yang sama; tentukan tingkat independensi sumber.",
+      "expected": "Dihitung satu sumber penerbit; skor independensi rendah; bukan tingkat 2 hanya karena banyak artikel."
+    }
+  ]
+}

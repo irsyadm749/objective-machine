@@ -10,7 +10,7 @@ description: >-
   kandidat area audit dari informasi publik — termasuk bila pengguna hanya meminta "cari
   isu untuk diaudit" dari berita atau media sosial.
 metadata:
-  versi: "1.4.0"
+  versi: "1.6.0"
   bahasa: "id"
 ---
 
@@ -56,7 +56,7 @@ uv run scripts/crawl.py "<seed1>" "<seed2>" \
   --wayback --emit-sources-md --output crawl_out
 ```
 
-- `--wayback` mencoba arsip web.archive.org bila situs memblokir robots.txt atau gagal.
+- `--wayback` menanyakan CDX API web.archive.org untuk snapshot terdekat bila situs memblokir robots.txt atau gagal. Bila tidak ada arsip, manifest mencatat `robots-blocked; no-archive-snapshot` — sumber itu **tidak boleh** dihitung sebagai pemicu terkonfirmasi.
 - `--emit-sources-md` menulis `sumber_log.md` langsung dari manifest (jangan ditulis tangan).
 - Crawler menandai duplikat/sindikasi (`duplicate_of`) lewat kemiripan isi.
 - Manifest `index.jsonl` memuat tanggal, penulis, sitename, status, galat, dan `via_wayback`.
@@ -84,6 +84,7 @@ Jika hasil kosong/tipis, perbaiki query atau seed sebelum memaksakan TAO.
 Pakai `references/verifikasi.md`: tangga bukti (1 sinyal → 2 terkonfirmasi → 3 bukti audit),
 rubrik jangkar 1–5 untuk lima komponen, dan aturan penggabungan TAO.
 
+- Pemicu dicatat sebagai objek `{sumber, tanggal, url, cara: crawl|wayback|search, dikonfirmasi}`. Hanya `crawl`, `wayback`, atau `search` yang `dikonfirmasi: ya` yang dihitung sebagai sumber independen.
 - Tingkat 1 → status `pantau`, bukan TAO.
 - Tingkat 2+ → kandidat TAO. Status `kandidat` wajib skor ≥ 2,5.
 - Temuan pengawasan resmi (lembaga pengawasan resmi/inspektorat) = tingkat 2 kuat, bukan bukti audit.
@@ -96,7 +97,7 @@ pasal relevan, status (berlaku/diubah/dicabut), URL, dan relevansi. Jangan menga
 bila belum ditemukan, tandai `status: belum ditemukan` dan jadikan penetapan kriteria langkah
 pertama survey pendahuluan. Catat di `sumber_kriteria.md`.
 
-Validator menolak kriteria tanpa nomor+tahun+URL, kecuali berstatus `belum ditemukan`.
+Validator menolak kriteria tanpa nomor+tahun+URL dokumen (bukan root portal), relevansi, ukuran, dan `status_diverifikasi`, kecuali berstatus `belum ditemukan`. Bila istilah yang dirujuk pengguna berbeda dari istilah hukum, isi `catatan_istilah` di root JSON.
 
 ### 5. Rumuskan TAO dan tulis JSON
 
@@ -117,13 +118,22 @@ Ikuti `references/format-tao.md`, `references/langkah-generik.md`, dan
 
 Sertakan `skor`, `skor_komponen`, `status`, `prioritas` (skor × materialitas), dan `pemicu`.
 
-### 6. Validasi dan serahkan
+### 6. Validasi, lint, dan serahkan
 
 ```bash
+uv run scripts/sample_report.py crawl_out --update tao.json --sumber-log sumber_log.md
 uv run scripts/validate_tao.py tao.json
+uv run scripts/lint_overlap.py tao.json
 ```
 
-Perbaiki sampai `OK`. Lalu render Markdown dari JSON — jangan menyalin ulang manual:
+- `sample_report.py` menurunkan blok `sampling` dan `sumber_log.md` langsung dari `index.jsonl`
+  (jumlah seed, terekstrak, no-archive-snapshot, via wayback, duplikat) — jangan diketik tangan.
+- `validate_tao.py` memeriksa enam unsur, skor/prioritas, ruang lingkup, provenance pemicu,
+  kriteria (URL dokumen + `status_diverifikasi`), dan sampling.
+- `lint_overlap.py` menandai TAO yang mirip; bila overlap ≥ ambang, isi `keputusan_merge`
+  (`"gabung"` atau `"pisah: <alasan>"`) agar keputusan tercatat.
+
+Perbaiki sampai `OK`, lalu render Markdown — jangan menyalin ulang manual:
 
 ```bash
 uv run scripts/render_tao.py tao.json --out-dir .
@@ -150,7 +160,9 @@ mana yang ditahan, data resmi apa yang paling menentukan. Jangan menyodorkan ang
 - `references/verifikasi.md` — tangga bukti, rubrik jangkar, aturan merge, materialitas.
 - `references/kriteria.md` — cara mencari dan memverifikasi peraturan; daftar contoh kriteria.
 - `references/langkah-generik.md` — kaidah langkah kerja & dokumen generik untuk auditor pemerintah.
-- `scripts/crawl.py` — crawler terintegrasi (metadata, wayback, dedupe, sumber_log).
+- `scripts/crawl.py` — crawler terintegrasi (metadata, wayback via CDX, dedupe, sumber_log).
 - `scripts/validate_tao.py` — validator enam unsur + skor/prioritas/ruang lingkup/sampling.
 - `scripts/render_tao.py` — render JSON → `tao_kandidat.md` + `matriks_verifikasi.md`.
+- `scripts/sample_report.py` — turunkan blok `sampling` + `sumber_log.md` dari manifest crawl.
+- `scripts/lint_overlap.py` — deteksi TAO tumpang tindih; wajibkan `keputusan_merge`.
 - `assets/tao_template.json` — kerangka JSON.

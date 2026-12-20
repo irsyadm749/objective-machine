@@ -33,7 +33,13 @@
         "alasan": "nilai bantuan dan jumlah penerima besar"
       },
       "pemicu": [
-        "laporan media lokal, 3 penerbit, Feb 2026"
+        {
+          "sumber": "laporan media lokal (3 penerbit)",
+          "tanggal": "2026-02-15",
+          "url": "https://contoh-berita.example/berita-1",
+          "cara": "crawl",
+          "dikonfirmasi": "ya"
+        }
       ],
       "pertanyaan": "Sejauh mana penyaluran bantuan pangan daerah pada tahun 2026 sesuai dengan daftar penerima, jadwal, dan ketentuan yang berlaku?",
       "kriteria": [
@@ -46,7 +52,8 @@
           "ukuran": "penyaluran sesuai daftar penerima dan jadwal",
           "status": "berlaku",
           "sumber": "https://portal-resmi.example/peraturan/1-2026",
-          "relevansi": "Dasar pelaksanaan dan tolok ukur penyaluran"
+          "relevansi": "Dasar pelaksanaan dan tolok ukur penyaluran",
+          "status_diverifikasi": "ya"
         }
       ],
       "kondisi": "Terdapat indikasi keterlambatan dan ketidaksesuaian penerima (dugaan).",
@@ -73,7 +80,8 @@
         "confirm": "Terdapat ketidaksesuaian penerima dan keterlambatan; rekomendasi perbaikan pengendalian.",
         "refute": "Penyaluran sesuai ketentuan.",
         "insufficient": "Status pantau dengan permintaan data."
-      }
+      },
+      "catatan_istilah": ""
     }
   ]
 }

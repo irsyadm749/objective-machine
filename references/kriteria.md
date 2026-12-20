@@ -15,11 +15,13 @@ ketentuan yang berlaku, bukan menyerahkan tugas itu ke pengguna.
    - Situs resmi instansi pengelola program — petunjuk teknis dan pedoman.
 3. **Ambil metadata**: jenis, nomor, tahun, judul, tanggal penetapan, status (berlaku /
    diubah / dicabut), dan URL. Verifikasi status — peraturan yang dicabut bukan kriteria.
-4. **Ambil pasal dan ukuran/tolok ukur** yang relevan bila teks tersedia (PDF/HTML JDIH),
+4. **Verifikasi istilah yang dirujuk pengguna.** Bila pengguna menyebut istilah tertentu ("sesuai definisi X di UU Y"), buka teks UU itu dan pastikan istilah tersebut memang ada dan didefinisikan di situ. Bila berbeda (mis. UU memakai istilah lain), catat `catatan_istilah` di root JSON dan pakai istilah hukum yang benar sebagai kriteria.
+5. **Baca baris status halaman JDIH** dan isi `status_diverifikasi: ya|tidak`. Status "berlaku s.d. dicabut" atau "diubah" tidak boleh ditulis sekadar `berlaku`; bila ragu, `status_diverifikasi: tidak`.
+6. **Ambil pasal dan ukuran/tolok ukur** yang relevan bila teks tersedia (PDF/HTML JDIH),
    mis. pasal tentang kewajiban, batas waktu, persentase, atau daftar penerima. Jangan
    mengutip pasal yang belum dibaca.
-5. **Catat sumber** di `sumber_kriteria.md` (URL + tanggal akses) agar dapat diaudit ulang.
-6. **Bila tidak ditemukan** setelah pencarian: tulis eksplisit `status: belum ditemukan` pada
+7. **Catat sumber** di `sumber_kriteria.md` (URL + tanggal akses) agar dapat diaudit ulang.
+8. **Bila tidak ditemukan** setelah pencarian: tulis eksplisit `status: belum ditemukan` pada
    kriteria dan jadikan langkah pertama survey pendahuluan "tetapkan kriteria". Jangan
    mengarang nomor peraturan.
 
@@ -34,14 +36,14 @@ ketentuan yang berlaku, bukan menyerahkan tugas itu ke pengguna.
   "pasal": "Pasal 10",
   "ukuran": "penyaluran sesuai daftar penerima dan jadwal",
   "status": "berlaku",
+  "status_diverifikasi": "ya",
   "sumber": "https://portal-resmi.example/peraturan/1-2026",
   "relevansi": "Dasar pelaksanaan dan tolok ukur"
 }
 ```
 
-Validator menolak kriteria yang tidak memuat nomor/tahun, sumber (URL), relevansi, dan
-ukuran (kecuali ditandai `status: belum ditemukan`), atau yang `status`-nya bukan
-`berlaku`/`diubah`/`belum ditemukan`.
+Validator menolak kriteria yang tidak memuat nomor/tahun, sumber (URL **dokumen**, bukan root portal),
+relevansi, ukuran, dan `status_diverifikasi` (kecuali ditandai `status: belum ditemukan`).
 
 ## Daftar kriteria yang sudah terverifikasi
 

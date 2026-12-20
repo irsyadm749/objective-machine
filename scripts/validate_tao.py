@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from urllib.parse import urlparse
 from pathlib import Path
 
 REQUIRED = ["id", "title", "jenis", "entitas", "periode", "skor", "status",
@@ -33,6 +34,7 @@ VALID_JENIS = {"efektivitas", "ekonomi", "efisiensi", "kepatuhan", "pengendalian
 VALID_STATUS = {"kandidat", "pantau", "gugur"}
 VALID_PRIORITAS = {"tinggi", "sedang", "pantau"}
 VALID_KRITERIA_STATUS = {"berlaku", "diubah", "belum ditemukan"}
+VALID_CARA = {"crawl", "wayback", "search"}
 REG_PAT = re.compile(r"\b(?:Nomor|No\.?)\s*\d+|\b\d+\s*Tahun\s*\d{4}\b", re.I)
 
 
@@ -59,8 +61,28 @@ def check_tao(t: dict, idx: int) -> list[str]:
     if not isinstance(rl, dict) or not all(
             str(rl.get(k, "")).strip() for k in ("entitas", "periode", "wilayah", "pengecualian")):
         errs.append(f"{tag}: ruang_lingkup needs entitas, periode, wilayah, pengecualian")
-    if not isinstance(t.get("pemicu"), list) or not t.get("pemicu"):
+    pemicu = t.get("pemicu")
+    if not isinstance(pemicu, list) or not pemicu:
         errs.append(f"{tag}: 'pemicu' must be a non-empty list")
+    else:
+        strong = 0
+        for i, x in enumerate(pemicu):
+            if isinstance(x, dict):
+                if not str(x.get("sumber", "")).strip() or not str(x.get("tanggal", "")).strip():
+                    errs.append(f"{tag}: pemicu[{i}] needs sumber and tanggal")
+                cara = x.get("cara")
+                if cara not in VALID_CARA:
+                    errs.append(f"{tag}: pemicu[{i}].cara must be crawl|wayback|search")
+                if cara in ("crawl", "wayback") or (cara == "search" and x.get("dikonfirmasi") == "ya"):
+                    strong += 1
+                if not str(x.get("url", "")).strip():
+                    errs.append(f"{tag}: pemicu[{i}].url required")
+            elif isinstance(x, str):
+                errs.append(f"{tag}: pemicu[{i}] must be an object {{sumber,tanggal,url,cara,dikonfirmasi}}")
+            else:
+                errs.append(f"{tag}: pemicu[{i}] invalid")
+        if strong == 0 and pemicu and t.get("status") == "kandidat":
+            errs.append(f"{tag}: status kandidat needs at least one confirmed pemicu (crawl/wayback/confirmed search)")
 
     krit = t.get("kriteria")
     if isinstance(krit, list) and krit:
@@ -74,8 +96,15 @@ def check_tao(t: dict, idx: int) -> list[str]:
                 if st != "belum ditemukan":
                     if not (str(k.get("nomor", "")).strip() and str(k.get("tahun", "")).strip()):
                         errs.append(f"{tag}: kriteria[{i}] must cite nomor+tahun or status 'belum ditemukan'")
-                    if not str(k.get("sumber", "")).strip():
+                    src = str(k.get("sumber", "")).strip()
+                    if not src:
                         errs.append(f"{tag}: kriteria[{i}].sumber (URL portal resmi) required")
+                    else:
+                        path = urlparse(src).path.strip("/")
+                        if not path and k.get("status_diverifikasi") == "ya":
+                            errs.append(f"{tag}: kriteria[{i}].sumber is a portal root; link the document or set status_diverifikasi 'tidak'")
+                    if k.get("status_diverifikasi") not in ("ya", "tidak"):
+                        errs.append(f"{tag}: kriteria[{i}].status_diverifikasi must be 'ya' or 'tidak'")
                     if not str(k.get("relevansi", "")).strip():
                         errs.append(f"{tag}: kriteria[{i}].relevansi required")
                     if not str(k.get("ukuran", "")).strip():

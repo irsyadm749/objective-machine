@@ -35,7 +35,14 @@ def render_md(data: dict) -> str:
         out.append(f"- **Skor:** {t['skor']} (" + ", ".join(f"{k} {v}" for k, v in comp.items()) + ")")
         out.append(f"- **Status:** {t['status']} | **Prioritas:** {t['prioritas']} | "
                    f"**Materialitas:** {mat.get('nilai','-')} — {mat.get('alasan','-')}")
-        out.append(f"- **Pemicu:** {'; '.join(t.get('pemicu', []))}")
+        pems = []
+        for x in t.get("pemicu", []):
+            if isinstance(x, dict):
+                pems.append(f"{x.get('sumber','-')} ({x.get('tanggal','-')}; {x.get('cara','-')}"
+                            + ("" if x.get("dikonfirmasi") == "ya" else ", belum dikonfirmasi") + ")")
+            else:
+                pems.append(str(x))
+        out.append(f"- **Pemicu:** {'; '.join(pems)}")
         out += ["", "**1. Pertanyaan**", t["pertanyaan"], ""]
         out += ["**2. Kriteria**"]
         for k in t["kriteria"]:
@@ -67,6 +74,8 @@ def render_md(data: dict) -> str:
     out += ["## Matriks prioritas", "",
             "| ID | Pertanyaan singkat | Skor | Kriteria | Status | Prioritas |",
             "|---|---|---|---|---|---|"]
+    if data.get("catatan_istilah"):
+        out += ["", f"> **Catatan istilah:** {data['catatan_istilah']}", ""]
     for t in data["taos"]:
         out.append(f"| {t['id']} | {t['title']} | {t['skor']} | "
                    f"{t['skor_komponen'].get('kriteria','-')} | {t['status']} | {t['prioritas']} |")
@@ -80,7 +89,8 @@ def render_matrix(data: dict) -> str:
     for t in data["taos"]:
         ver = [k.get("nama", "") for k in t["kriteria"] if isinstance(k, dict) and k.get("status") != "belum ditemukan"]
         miss = [k.get("nama", "") for k in t["kriteria"] if isinstance(k, dict) and k.get("status") == "belum ditemukan"]
-        lines.append(f"| {t['id']} | {'; '.join(t.get('pemicu', []))[:90]} | "
+        pem = [x.get("sumber", str(x)) if isinstance(x, dict) else str(x) for x in t.get("pemicu", [])]
+        lines.append(f"| {t['id']} | {'; '.join(pem)[:90]} | "
                      f"{len(ver)} kriteria | {'; '.join(miss) or '-'} | {t['status']} |")
     smp = data.get("sampling", {})
     lines += ["", "## Catatan sampling", f"- Metode: {smp.get('metode','-')}",
