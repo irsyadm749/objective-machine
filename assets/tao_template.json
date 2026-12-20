@@ -1,0 +1,79 @@
+{
+  "issue": "Program bantuan pangan daerah",
+  "sampling": {
+    "metode": "purposif — portal berita terpilih",
+    "cakupan": "n sumber terekstrak",
+    "batasan": "bukan sensus pemberitaan"
+  },
+  "taos": [
+    {
+      "id": "TAO-01",
+      "title": "Ketepatan penyaluran bantuan pangan daerah",
+      "jenis": "efektivitas",
+      "entitas": "unit pengelola program bantuan pangan",
+      "periode": "2026",
+      "ruang_lingkup": {
+        "entitas": "unit pengelola program bantuan pangan",
+        "periode": "TA 2026",
+        "wilayah": "kabupaten/kota sampel",
+        "pengecualian": "bantuan dari sumber anggaran lain"
+      },
+      "skor": 3.8,
+      "skor_komponen": {
+        "independensi": 4,
+        "data": 4,
+        "ketepatan": 3,
+        "kriteria": 4,
+        "kemudahan_uji": 4
+      },
+      "status": "kandidat",
+      "prioritas": "tinggi",
+      "materialitas": {
+        "nilai": "tinggi",
+        "alasan": "nilai bantuan dan jumlah penerima besar"
+      },
+      "pemicu": [
+        "laporan media lokal, 3 penerbit, Feb 2026"
+      ],
+      "pertanyaan": "Sejauh mana penyaluran bantuan pangan daerah pada tahun 2026 sesuai dengan daftar penerima, jadwal, dan ketentuan yang berlaku?",
+      "kriteria": [
+        {
+          "nama": "Peraturan Menteri X Nomor 1 Tahun 2026 tentang Petunjuk Teknis Bantuan Pangan",
+          "jenis": "Permen",
+          "nomor": "1",
+          "tahun": "2026",
+          "pasal": "Pasal 10",
+          "ukuran": "penyaluran sesuai daftar penerima dan jadwal",
+          "status": "berlaku",
+          "sumber": "https://portal-resmi.example/peraturan/1-2026",
+          "relevansi": "Dasar pelaksanaan dan tolok ukur penyaluran"
+        }
+      ],
+      "kondisi": "Terdapat indikasi keterlambatan dan ketidaksesuaian penerima (dugaan).",
+      "langkah_kerja": [
+        "Telaah kriteria dan regulasi terkait; pastikan status berlaku",
+        "Minta daftar penerima dan rekapitulasi penyaluran dari unit pengelola program",
+        "Uji kesesuaian daftar dengan bukti terima melalui uji petik",
+        "Wawancara pelaksana, penerima manfaat, dan pengawas internal",
+        "Analisis, triangulasi, dan simpulkan"
+      ],
+      "dokumen": [
+        {
+          "nama": "Daftar penerima dan rekapitulasi penyaluran",
+          "pemilik": "unit pengelola program",
+          "kegunaan": "Uji kesesuaian"
+        },
+        {
+          "nama": "Bukti terima penyaluran",
+          "pemilik": "unit pelaksana lapangan",
+          "kegunaan": "Uji ketepatan"
+        }
+      ],
+      "simpulan": {
+        "confirm": "Terdapat ketidaksesuaian penerima dan keterlambatan; rekomendasi perbaikan pengendalian.",
+        "refute": "Penyaluran sesuai ketentuan.",
+        "insufficient": "Status pantau dengan permintaan data."
+      }
+    }
+  ]
+}

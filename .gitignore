@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+crawl_out/
+crawl_kdmp/
+*.log
+.DS_Store
